@@ -358,7 +358,7 @@ function openItem(it){
   $('mBest').textContent = it.best ? 'Best price: '+it.best : (it.lp ? 'Price is from LEGO.com. Target, Walmart and Amazon may carry it too.' : 'Target price is from the store shelf; Walmart price is from their website.');
   $('mNotes').textContent = it.notes||''; $('mNotes').hidden=!it.notes;
   renderClaim(); renderMeta();
-  $('ov').hidden=false; $('mClose').focus();
+  $('ov').hidden=false; document.querySelector('#ov .modal').scrollTop=0; $('mX').focus({preventScroll:true});
 }
 
 function renderClaim(){
@@ -548,7 +548,7 @@ function openAdd(){
   if (!db){ $('status').textContent='Adding gifts isn’t available right now.'; return; }
   addMsg(''); $('addPass').value=store.get('giftAddPass',''); $('addName').value=myName;
   if (kidSel && KIDS.includes(kidSel) && !addKidSel.length) addKidSel=[kidSel];
-  renderAddKids(); $('addOv').hidden=false; $('addPhoto').focus();
+  renderAddKids(); $('addOv').hidden=false; document.querySelector('#addOv .addsheet').scrollTop=0; $('addX').focus({preventScroll:true});
 }
 function closeAdd(){ if (adding) return; $('addOv').hidden=true; }
 function resetAdd(){ addPhotoData=''; addKidSel=[]; $('addForm').reset(); $('addThumb').hidden=true; $('addThumbPh').hidden=false; $('addPhotoLabel').textContent='Take a photo or choose one'; }
