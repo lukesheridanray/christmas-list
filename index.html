@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kids' Christmas List</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: sticky search bar over a photo grid of shelf pictures; tap a photo for a store sheet. */
+:root{
+  --bg:#f7f4ee; --card:#ffffff; --ink:#1f2a24; --muted:#66706b; --line:#e4ddd1;
+  --green:#1f5f45; --red:#b3261e; --chip:#eee7da; --taken:#8a5a00;
+  --target:#cc0000; --walmart:#0062c4; --amazon:#232f3e; --on-color:#ffffff;
+  --display: Georgia, "Times New Roman", serif;
+  --body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){ --bg:#141815; --card:#1d221f; --ink:#ecebe6; --muted:#9aa39e; --line:#2e3531;
+    --green:#6cc196; --red:#ef7a72; --chip:#262c28; --taken:#e0b25a; --amazon:#3d4d62; color-scheme:dark; }
+}
+:root[data-theme="dark"]{ --bg:#141815; --card:#1d221f; --ink:#ecebe6; --muted:#9aa39e; --line:#2e3531;
+  --green:#6cc196; --red:#ef7a72; --chip:#262c28; --taken:#e0b25a; --amazon:#3d4d62; color-scheme:dark; }
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 var(--body)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.wrap{max-width:1200px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{background:var(--bg);border-bottom:1px solid var(--line)}
+@media (min-width:621px){header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5}}
+header .wrap{padding-block:14px 10px;display:flex;flex-direction:column;gap:10px}
+.top{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+h1{margin:0;font:600 26px/1.1 var(--display);color:var(--green);text-wrap:balance}
+h1 span{color:var(--red)}
+.count{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+.controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input[type=search]{flex:1 1 220px;min-width:0;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit}
+select,.toggle{padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14px}
+.toggle{display:flex;gap:6px;align-items:center;cursor:pointer;user-select:none}
+.note{font-size:13px;color:var(--muted)}
+main .wrap{padding-block:16px 40px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;cursor:pointer;position:relative;text-align:left;padding:0;font:inherit;color:inherit}
+.card:hover{box-shadow:0 6px 18px rgba(0,0,0,.08)}
+.card:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+.card img{width:100%;max-width:100%;aspect-ratio:3/4;object-fit:cover;display:block;background:var(--chip)}
+.card .body{padding:9px 10px 11px;display:flex;flex-direction:column;gap:4px;flex:1;min-width:0}
+.card .name{font-weight:600;font-size:14px;line-height:1.25}
+.card .cat{color:var(--muted);font-size:12px}
+.card .price{margin-top:auto;font-size:13px;color:var(--green);font-weight:600;font-variant-numeric:tabular-nums}
+.card.taken img{filter:grayscale(.8);opacity:.55}
+.badge{position:absolute;top:8px;left:8px;background:var(--taken);color:var(--on-color);font-size:12px;font-weight:600;padding:3px 9px;border-radius:20px}
+.empty{color:var(--muted);text-align:center;padding:40px 0}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 64px) max(12px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 16px) max(12px,env(safe-area-inset-left,0px));z-index:20}
+.xbtn{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);right:max(12px,env(safe-area-inset-right,0px));z-index:21;display:flex;align-items:center;gap:6px;padding:10px 16px;border-radius:24px;border:none;background:var(--card);color:var(--ink);font:inherit;font-size:16px;font-weight:600;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.3)}
+.xbtn:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+.modal{background:var(--card);border-radius:18px;max-width:760px;width:100%;max-height:100%;overflow:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}
+.modal img{width:100%;height:100%;max-height:92vh;object-fit:cover;display:block}
+.info{padding:18px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.info h2{margin:0;font:600 20px/1.25 var(--display);text-wrap:balance}
+.meta{color:var(--muted);font-size:13px}
+.stores{display:flex;flex-direction:column;gap:8px}
+.store{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;border-radius:12px;color:var(--on-color);text-decoration:none;font-weight:600}
+.store small{font-weight:400;opacity:.85;margin-left:6px}
+.store .p{font-variant-numeric:tabular-nums;white-space:nowrap}
+.store.t{background:var(--target)} .store.w{background:var(--walmart)} .store.a{background:var(--amazon)}
+.store.l{background:#ffcf00;color:#1a1a1a}
+.best{background:var(--chip);border-radius:10px;padding:8px 10px;font-size:13px}
+.claim{border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px;display:flex;flex-direction:column;gap:8px}
+.claim.is-taken{border-color:var(--taken)}
+.claim strong{color:var(--taken)}
+.row{display:flex;gap:8px;margin-top:auto;flex-wrap:wrap}
+.btn{flex:1;min-width:120px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--chip);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
+.btn.primary{background:var(--green);border-color:var(--green);color:var(--on-color)}
+.btn:focus-visible,.store:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+.kids{display:flex;gap:6px;flex-wrap:wrap}
+.kid{padding:7px 12px;border-radius:20px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:13px;cursor:pointer}
+.kid[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:var(--on-color)}
+.cell{display:flex;flex-direction:column;gap:6px;min-width:0}
+.cell .card{flex:1}
+.quick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.quick .kid{padding:6px 4px;font-size:12px;text-align:center}
+.tagbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.tags{display:flex;gap:4px;flex-wrap:wrap}
+.tag{font-size:11px;font-weight:600;padding:2px 7px;border-radius:20px;background:var(--chip);color:var(--green)}
+.store.x{background:var(--chip);color:var(--ink);border:1px solid var(--line)}
+.owner{border:1px dashed var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;font-size:13px}
+.owner h3{margin:0;font-size:13px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.claim input,.owner input{width:100%;min-width:0;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:14px}
+.saved{color:var(--green);font-size:12px}
+@media (max-width:620px){
+  .modal{grid-template-columns:1fr}
+  .modal img{max-height:40vh}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+}
+@media (prefers-reduced-motion:no-preference){ .card{transition:box-shadow .12s} }
+</style>
+</head><body>
+
+<header>
+  <div class="wrap">
+    <div class="top"><h1>Kids' Christmas <span>List</span></h1><div class="count" id="count">Loading gifts…</div></div>
+    <div class="controls">
+      <input type="search" id="q" placeholder="Search gifts" aria-label="Search gifts">
+      <select id="cat" aria-label="Category"><option value="">All categories</option></select>
+      <label class="toggle"><input type="checkbox" id="hide"> Hide taken</label>
+      <button class="kid" id="hiddenToggle" type="button" aria-pressed="false" hidden>Show hidden</button>
+    </div>
+    <div class="kids" id="kidFilter" role="group" aria-label="Show gifts for"></div>
+    <div class="tagbar" id="tagbar" hidden><button class="kid" id="tagToggle" type="button" aria-pressed="false">Tag gifts</button><span id="tagHint">Tap a name under each picture to tag it, or Hide to take it off the list.</span></div>
+    <div class="note" id="status">Tap a picture to see where to buy it. When you buy something, tap “I’m getting this” so nobody doubles up.</div>
+  </div>
+</header>
+<main><div class="wrap"><div class="grid" id="grid"></div><div class="empty" id="empty" hidden>No gifts match.</div></div></main>
+
+<div class="overlay" id="ov" hidden>
+  <button class="xbtn" id="mX" type="button" aria-label="Close">&#x2715; Close</button>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mName">
+    <img id="mImg" alt="">
+    <div class="info">
+      <h2 id="mName"></h2>
+      <div class="meta" id="mCat"></div>
+      <div class="stores" id="mStores"></div>
+      <div class="best" id="mBest"></div>
+      <div class="meta" id="mNotes"></div>
+      <div class="tags" id="mTags"></div>
+      <div class="claim" id="mClaim"></div>
+      <button class="btn" id="mHide" type="button" hidden>Hide from list</button>
+      <div class="owner" id="mOwner" hidden>
+        <h3>Only you see this</h3>
+        <div>Who is it for?</div>
+        <div class="kids" id="mKids"></div>
+        <div>Extra link (any store)</div>
+        <input id="mLinkLabel" type="text" placeholder="Store name, e.g. LEGO.com" aria-label="Store name">
+        <input id="mLinkUrl" type="url" placeholder="https://…" aria-label="Link">
+        <button class="btn" id="mLinkSave" type="button">Save link</button>
+        <div class="saved" id="mSaved"></div>
+      </div>
+      <div class="row"><button class="btn primary" id="mClose" type="button">Close</button></div>
+    </div>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+let ITEMS = [];
+let claims = {};
+let meta = {};            // itemId -> {kids:[], link:{label,url}}
+const KIDS = ['Ruby','Bodie','Millie','Oakley','Goldie'];
+const LISTS = {Oakley:'156GS138O61W9',Millie:'1OPZGMG3U2VM',Bodie:'1E3QTMR271VT3',Ruby:'3UDQY5LP7F66J'};
+let kidSel = '';
+let tagMode = false;
+const metaFor = it => meta[it.id] || {kids: it.kids||[], link: it.x||null, hidden: !!it.hidden};
+let showHidden = false;
+let hiddenSet = {};
+const isHid = it => (it.id in hiddenSet) ? !!hiddenSet[it.id] : !!it.hidden;
+const CFG = window.GIFT_CONFIG || {};
+const store = { get(k,d){ try{ const v=localStorage.getItem(k); return v==null?d:JSON.parse(v); }catch(e){ return d; } }, set(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} } };
+let ownerPass = store.get('giftOwner','');
+try { const u=new URL(location.href); const p=u.searchParams.get('owner'); if(p){ ownerPass=p; store.set('giftOwner',p); u.searchParams.delete('owner'); history.replaceState(null,'',u.pathname+u.search+u.hash); } } catch(e){}
+const db = !!(CFG.url && CFG.key);
+let isOwner = false, writeRefused = false;
+let mine = new Set(store.get('giftMine',[]).map(String));
+let myName = store.get('giftName','');
+const canMark = () => isOwner;   // hiding is only for Luke and Chanley
+function api(path,opt={}){
+  const h=Object.assign({'apikey':CFG.key,'Content-Type':'application/json'},opt.headers||{});
+  if (/^eyJ/.test(CFG.key)) h.Authorization='Bearer '+CFG.key;
+  return fetch(CFG.url.replace(/\/$/,'')+'/rest/v1/'+path, Object.assign({},opt,{headers:h}));
+}
+const rpc=(fn,args)=>api('rpc/'+fn,{method:'POST',body:JSON.stringify(args)});
+let names = {};
+const money = v => v ? '$' + Number(v).toFixed(2) : '';
+const lowest = it => { const ps=[it.tp,it.wp,it.lp,it.ap,it.xp].filter(Boolean).map(Number); return ps.length?Math.min(...ps):null; };
+
+
+function render(){
+  const q=$('q').value.trim().toLowerCase(), c=$('cat').value, hide=$('hide').checked;
+  const g=$('grid'); g.textContent='';
+  let n=0;
+  ITEMS.forEach(it=>{
+    const taken=!!claims[it.id];
+    if (c && it.cat!==c) return;
+    if (q && !(it.name+' '+it.cat).toLowerCase().includes(q)) return;
+    if (hide && taken) return;
+    const isHidden=isHid(it);
+    if (isHidden && !showHidden) return;
+    const kids=metaFor(it).kids||[];
+    if (kidSel==='__none' && kids.length) return;
+    if (kidSel && kidSel!=='__none' && !kids.includes(kidSel)) return;
+    n++;
+    const b=document.createElement('button'); b.type='button';
+    b.className='card'+(taken?' taken':'');
+    const img=document.createElement('img'); img.loading='lazy'; img.src=it.img; img.alt=it.name; b.appendChild(img);
+    if (taken){ const s=document.createElement('span'); s.className='badge'; s.textContent='Taken'; b.appendChild(s); }
+    if (isHidden){ b.classList.add('taken'); const s=document.createElement('span'); s.className='badge'; s.style.background='var(--muted)'; s.style.left='auto'; s.style.right='8px'; s.textContent='Hidden'; b.appendChild(s); }
+    const body=document.createElement('div'); body.className='body';
+    const nm=document.createElement('div'); nm.className='name'; nm.textContent=it.name;
+    const ct=document.createElement('div'); ct.className='cat'; ct.textContent=it.cat;
+    const pr=document.createElement('div'); pr.className='price'; const lo=lowest(it); pr.textContent=lo?'from '+money(lo):'See stores';
+    const tg=document.createElement('div'); tg.className='tags';
+    kids.forEach(k=>{ const t=document.createElement('span'); t.className='tag'; t.textContent=k; tg.appendChild(t); });
+    body.append(nm,ct); if(kids.length) body.appendChild(tg); body.append(pr); b.appendChild(body);
+    b.onclick=()=>openItem(it);
+    const cell=document.createElement('div'); cell.className='cell'; cell.appendChild(b);
+    if (tagMode && isOwner && db){
+      const qk=document.createElement('div'); qk.className='quick';
+      KIDS.forEach(k=>{ const kb=document.createElement('button'); kb.type='button'; kb.className='kid'; kb.textContent=k;
+        kb.setAttribute('aria-pressed', String(kids.includes(k)));
+        kb.onclick=()=>{ const cur=metaFor(it).kids||[]; saveMeta(it.id,{kids: cur.includes(k)?cur.filter(x=>x!==k):cur.concat(k)}); };
+        qk.appendChild(kb); });
+      const hb=document.createElement('button'); hb.type='button'; hb.className='kid'; hb.textContent=isHidden?'Unhide':'Hide';
+      hb.setAttribute('aria-pressed', String(isHidden)); hb.onclick=()=>setHidden(it.id,!isHidden); qk.appendChild(hb);
+      cell.appendChild(qk);
+    }
+    g.appendChild(cell);
+  });
+  $('empty').hidden = n>0 || !ITEMS.length;
+  const nt=Object.keys(claims).length;
+  $('count').textContent = `${ITEMS.filter(i=>!isHid(i)).length} gifts · ${nt} taken`;
+  if (cur) { renderClaim(); renderMeta(); }
+  renderKidFilter();
+}
+
+function storeLink(cls,label,url,price,isSearch,sub){
+  const a=document.createElement('a'); a.className='store '+cls; a.href=url; a.target='_blank'; a.rel='noopener';
+  const l=document.createElement('span'); l.textContent=label;
+  const sm=document.createElement('small'); sm.textContent=sub||(isSearch?'search':'product page'); l.appendChild(sm);
+  const p=document.createElement('span'); p.className='p'; p.textContent=price||'';
+  a.append(l,p); return a;
+}
+
+let cur=null;
+function openItem(it){
+  cur=it;
+  $('mImg').src=it.img; $('mImg').alt=it.name;
+  $('mName').textContent=it.name; $('mCat').textContent=it.cat;
+  const s=$('mStores'); s.textContent='';
+  const srch=it.search||'';
+  const m=metaFor(it);
+  if (m && m.link && /^https:\/\//.test(m.link.url||'')) s.append(storeLink('x', m.link.label||'Other store', m.link.url, it.xp?money(it.xp):'', false));
+  const lk=((it.notes||'').match(/From (\w+)'s Amazon list/)||[])[1];
+  if (lk && LISTS[lk]) s.append(storeLink('a','Amazon',`https://www.amazon.com/hz/wishlist/ls/${LISTS[lk]}`,it.ap?money(it.ap):'',false,`buy from ${lk}’s wish list`));
+  else s.append(storeLink('a','Amazon',it.a,it.ap?money(it.ap):'',srch.includes('Amazon'),it.aList?'on the wish list':''));
+  if (it.l) s.append(storeLink('l','LEGO.com',it.l,it.lp?money(it.lp):'',true));
+  s.append(
+    storeLink('t','Target',it.t,it.tp?money(it.tp)+' in store':'',srch.includes('Target')),
+    storeLink('w','Walmart',it.w,it.wp?money(it.wp):'',srch.includes('Walmart')));
+  $('mBest').textContent = it.best ? 'Best price: '+it.best : (it.lp ? 'Price is from LEGO.com. Target, Walmart and Amazon may carry it too.' : 'Target price is from the store shelf; Walmart price is from their website.');
+  $('mNotes').textContent = it.notes||''; $('mNotes').hidden=!it.notes;
+  renderClaim(); renderMeta();
+  $('ov').hidden=false; $('mClose').focus();
+}
+
+function renderClaim(){
+  const box=$('mClaim'); box.textContent=''; if(!cur) return;
+  const c=claims[cur.id];
+  box.className='claim'+(c?' is-taken':'');
+  const msg=document.createElement('div');
+  if (c){ const st=document.createElement('strong'); st.textContent='Taken'; msg.append(st, document.createTextNode(c.name?` by ${c.name}`:''), document.createTextNode('. Someone is already getting this.')); }
+  else msg.textContent='Nobody has claimed this yet.';
+  box.appendChild(msg);
+  if (!db || writeRefused){
+    if (c) return;
+    const kids=(metaFor(cur).kids||[]).join(' & ');
+    const text='I bought '+cur.name+(kids?' for '+kids:'')+' from the Christmas list. Please take it off.';
+    const why=document.createElement('div'); why.className='meta'; why.textContent='The list can’t save right now. Tap below and text the message to Luke or Chanley.';
+    const t=document.createElement('div'); t.style.userSelect='all'; t.style.fontSize='13px'; t.style.padding='8px 10px'; t.style.borderRadius='8px'; t.style.background='var(--chip)'; t.textContent=text;
+    const cb=document.createElement('button'); cb.type='button'; cb.className='btn primary'; cb.textContent='Copy a text for Luke';
+    cb.onclick=()=>{ try{ navigator.clipboard.writeText(text).then(()=>{ cb.textContent='Copied. Paste it in a text to Luke'; }); }catch(e){} };
+    box.append(why,t,cb); return;
+  }
+  if (!c){
+    const lab=document.createElement('label'); lab.className='meta'; lab.htmlFor='mWho'; lab.textContent='Your name, so the family knows who’s getting it';
+    const inp=document.createElement('input'); inp.type='text'; inp.id='mWho'; inp.maxLength=40; inp.placeholder='e.g. Grandma'; inp.value=myName; inp.autocomplete='name';
+    const btn=document.createElement('button'); btn.type='button'; btn.className='btn primary'; btn.textContent="I'm getting this";
+    btn.onclick=()=>claim(cur.id, inp.value.trim());
+    inp.addEventListener('keydown',e=>{ if(e.key==='Enter') btn.click(); });
+    box.append(lab,inp,btn);
+  } else if (mine.has(String(cur.id)) || isOwner){
+    const btn=document.createElement('button'); btn.type='button'; btn.className='btn';
+    btn.textContent = mine.has(String(cur.id)) ? 'Undo, I’m not getting it' : 'Clear this claim';
+    btn.onclick=()=>unclaim(cur.id); box.appendChild(btn);
+  }
+}
+
+function renderTagbar(){
+  $('tagbar').hidden=!(isOwner && db);
+  $('tagToggle').setAttribute('aria-pressed', String(tagMode));
+  $('tagToggle').textContent = tagMode ? 'Done tagging' : 'Tag gifts';
+  $('tagHint').hidden=!tagMode;
+  const nh=ITEMS.filter(i=>isHid(i)).length;
+  $('hiddenToggle').hidden=!(nh && (canMark()||isOwner)); $('hiddenToggle').textContent=(showHidden?'Hide the hidden':'Show hidden')+' ('+nh+')';
+  $('hiddenToggle').setAttribute('aria-pressed', String(showHidden));
+}
+$('hiddenToggle').onclick=()=>{ showHidden=!showHidden; render(); };
+$('tagToggle').onclick=()=>{ tagMode=!tagMode; if(tagMode && !kidSel) kidSel='__none'; render(); };
+function renderKidFilter(){
+  renderTagbar();
+  const f=$('kidFilter'); f.textContent='';
+  const opts=[['','All kids']].concat(KIDS.map(k=>[k,k]));
+  if (isOwner) opts.push(['__none','Not assigned']);
+  opts.forEach(([v,l])=>{ const b=document.createElement('button'); b.type='button'; b.className='kid'; b.textContent=l;
+    b.setAttribute('aria-pressed', String(kidSel===v)); b.onclick=()=>{ kidSel=v; render(); }; f.appendChild(b); });
+  if (LISTS[kidSel]){ const a=document.createElement('a'); a.className='kid'; a.style.textDecoration='none'; a.style.background='var(--amazon)'; a.style.color='var(--on-color)'; a.style.borderColor='var(--amazon)';
+    a.href='https://www.amazon.com/hz/wishlist/ls/'+LISTS[kidSel]; a.target='_blank'; a.rel='noopener'; a.textContent=kidSel+'\u2019s Amazon list \u2197'; f.appendChild(a); }
+}
+async function setHidden(id, val){
+  if (!isOwner) return;
+  hiddenSet[id]=!!val; render();
+  try { const r=await rpc('set_hidden',{p_pass:ownerPass,p_item:Number(id),p_hidden:!!val}); if(!r.ok) throw r; }
+  catch(e){ handleWriteError(e); }
+}
+function renderHideBtn(){
+  if(!cur) return;
+  const b=$('mHide'); b.hidden=!canMark();
+  const h=isHid(cur);
+  b.textContent = h ? 'Put back on the list' : 'Hide from list';
+  b.onclick=()=>{ setHidden(cur.id,!h); if(!h) close(); };
+}
+function renderMeta(){
+  renderHideBtn();
+  if(!cur) return;
+  const m=metaFor(cur); const kids=m.kids||[];
+  const tg=$('mTags'); tg.textContent='';
+  kids.forEach(k=>{ const t=document.createElement('span'); t.className='tag'; t.textContent='For '+k; tg.appendChild(t); });
+  const ow=$('mOwner'); ow.hidden=!(isOwner && db);
+  if (ow.hidden) return;
+  const mk=$('mKids'); mk.textContent='';
+  KIDS.forEach(k=>{ const b=document.createElement('button'); b.type='button'; b.className='kid'; b.textContent=k;
+    b.setAttribute('aria-pressed', String(kids.includes(k)));
+    b.onclick=()=>{ const next=kids.includes(k)?kids.filter(x=>x!==k):kids.concat(k); saveMeta(cur.id,{kids:next}); };
+    mk.appendChild(b); });
+  if (document.activeElement!==$('mLinkLabel') && document.activeElement!==$('mLinkUrl')){
+    $('mLinkLabel').value=(m.link&&m.link.label)||''; $('mLinkUrl').value=(m.link&&m.link.url)||''; }
+}
+let saving=Promise.resolve();
+function saveMeta(id, patch){
+  const it=ITEMS.find(x=>x.id==id)||{};
+  const merged=Object.assign({kids:[],link:null}, metaFor(it), patch);
+  meta[id]=merged; render();
+  saving=saving.then(()=>rpc('set_meta',{p_pass:ownerPass,p_item:Number(id),p_kids:merged.kids||[],p_link_label:(merged.link&&merged.link.label)||null,p_link_url:(merged.link&&merged.link.url)||null})).then(r=>{ if(!r.ok) throw r; }).then(()=>{ $('mSaved').textContent='Saved'; setTimeout(()=>{$('mSaved').textContent='';},1500); })
+    .catch(()=>{ $('mSaved').textContent='Couldn\u2019t save. Try again.'; });
+}
+$('mLinkSave').onclick=()=>{
+  if(!cur) return;
+  const url=$('mLinkUrl').value.trim(), label=$('mLinkLabel').value.trim();
+  if (url && !/^https:\/\//.test(url)){ $('mSaved').textContent='Link needs to start with https://'; return; }
+  saveMeta(cur.id,{link: url?{label,url}:null});
+};
+
+async function claim(id, name){
+  if (!name){ const w=$('mWho'); if(w){ w.focus(); w.placeholder='Type your name first'; } return; }
+  myName=name; store.set('giftName',name);
+  try {
+    const r=await api('claims',{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({item_id:Number(id),name})});
+    if (r.status===409){ await refresh(); $('status').textContent='Someone just claimed that one.'; return; }
+    if (!r.ok) throw r;
+    mine.add(String(id)); store.set('giftMine',[...mine]);
+    claims[id]={name,at:new Date().toISOString()}; render();
+  } catch(e){ handleWriteError(e); }
+}
+async function unclaim(id){
+  try {
+    const r=await api('claims?item_id=eq.'+Number(id),{method:'DELETE'}); if(!r.ok) throw r;
+    delete claims[id]; mine.delete(String(id)); store.set('giftMine',[...mine]); render();
+  } catch(e){ handleWriteError(e); }
+}
+function handleWriteError(e){
+  $('status').textContent='Couldn’t save that just now. Please try again in a moment.';
+  if (e && e.status===401){ writeRefused=true; }
+  renderClaim();
+}
+
+function close(){ $('ov').hidden=true; cur=null; }
+$('mClose').onclick=close; $('mX').onclick=close;
+$('ov').addEventListener('click',e=>{ if(e.target.id==='ov') close(); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape' && !$('ov').hidden) close(); });
+['q','cat','hide'].forEach(id=>$(id).addEventListener('input',render));
+
+async function loadItems(){
+  try {
+    ITEMS = await fetch('items.json').then(r=>r.json());
+    ITEMS.sort((a,b)=>((b.ap||b.x)?1:0)-((a.ap||a.x)?1:0));
+  } catch(e){ $('count').textContent='Couldn’t load the list. Refresh to try again.'; return; }
+  [...new Set(ITEMS.map(i=>i.cat))].sort().forEach(c=>{ const o=document.createElement('option'); o.value=o.textContent=c; $('cat').appendChild(o); });
+  render();
+}
+
+async function refresh(){
+  if (!db) return;
+  try {
+    const [c,h,m]=await Promise.all(['claims?select=item_id,name,at','hidden?select=item_id,hidden','meta?select=item_id,kids,link_label,link_url']
+      .map(p=>api(p).then(r=>{ if(!r.ok) throw r; return r.json(); })));
+    const nc={}; c.forEach(x=>{ nc[x.item_id]={name:x.name||'',at:x.at}; }); claims=nc;
+    const nh={}; h.forEach(x=>{ nh[x.item_id]=!!x.hidden; }); hiddenSet=nh;
+    const nm={}; m.forEach(x=>{ nm[x.item_id]={kids:(x.kids||[]).filter(k=>KIDS.includes(k)), link:x.link_url?{label:x.link_label||'',url:x.link_url}:null}; }); meta=nm;
+    render();
+  } catch(e){ $('status').textContent='Couldn’t load what’s been taken right now. It will keep trying.'; }
+}
+async function connect(){
+  if (!db) return;
+  if (ownerPass){
+    try { const r=await rpc('owner_check',{p_pass:ownerPass}); isOwner = r.ok && (await r.json())===true; } catch(e){}
+    if (!isOwner) store.set('giftOwner','');
+  }
+  await refresh();
+  setInterval(()=>{ if(!document.hidden) refresh(); },20000);
+  document.addEventListener('visibilitychange',()=>{ if(!document.hidden) refresh(); });
+}
+
+loadItems();
+connect();
+</script>
+</body></html>
