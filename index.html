@@ -348,9 +348,7 @@ function openItem(it){
   const srch=it.search||'';
   const m=metaFor(it);
   if (m && m.link && /^https:\/\//.test(m.link.url||'')) s.append(storeLink('x', m.link.label||'Other store', m.link.url, it.xp?money(it.xp):'', false));
-  const lk=((it.notes||'').match(/From (\w+)'s Amazon list/)||[])[1];
-  if (lk && LISTS[lk]) s.append(storeLink('a','Amazon',`https://www.amazon.com/hz/wishlist/ls/${LISTS[lk]}`,it.ap?money(it.ap):'',false,`buy from ${lk}’s wish list`));
-  else s.append(storeLink('a','Amazon',it.a,it.ap?money(it.ap):'',srch.includes('Amazon'),it.aList?'on the wish list':''));
+  s.append(storeLink('a','Amazon',it.a,it.ap?money(it.ap):'',srch.includes('Amazon')));
   if (it.l) s.append(storeLink('l','LEGO.com',it.l,it.lp?money(it.lp):'',true));
   s.append(
     storeLink('t','Target',it.t,it.tp?money(it.tp)+' in store':'',srch.includes('Target')),
