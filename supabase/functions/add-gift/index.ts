@@ -72,7 +72,9 @@ const price = (p: unknown) => {
   const m = typeof p === "string" ? p.replace(/[$,\s]/g, "").match(/^\d+(\.\d{1,2})?$/) : null;
   return m ? Number(m[0]).toFixed(2) : "";
 };
-const clip = (s: unknown, n: number) => (typeof s === "string" ? s.trim().slice(0, n) : "");
+const unescape = (s: string) =>
+  s.replace(/&(amp|quot|#39|apos|lt|gt);/g, (_, e) => ({ amp: "&", quot: '"', "#39": "'", apos: "'", lt: "<", gt: ">" } as Record<string, string>)[e]);
+const clip = (s: unknown, n: number) => (typeof s === "string" ? unescape(s).trim().slice(0, n) : "");
 
 function sameText(a: string, b: string) {
   const ea = new TextEncoder().encode(a), eb = new TextEncoder().encode(b);
@@ -121,14 +123,39 @@ async function storeImage(sb: ReturnType<typeof createClient>, bytes: Uint8Array
   return sb.storage.from("gift-photos").getPublicUrl(path).data.publicUrl;
 }
 
+const UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15";
+
 async function fetchImage(url: string) {
   try {
-    const r = await fetch(url, { headers: { "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15", Accept: "image/*" }, redirect: "follow" });
+    const r = await fetch(url, { headers: { "User-Agent": UA, Accept: "image/*" }, redirect: "follow", signal: AbortSignal.timeout(15000) });
     const type = (r.headers.get("content-type") || "").split(";")[0];
     if (!r.ok || !/^image\/(jpeg|png|webp)$/.test(type)) return null;
     const bytes = new Uint8Array(await r.arrayBuffer());
     return bytes.length > 2000 && bytes.length < 8_000_000 ? { bytes, type } : null;
   } catch { return null; }
+}
+
+// The product photo a store page shares for link previews (og:image).
+async function pageImage(url: string) {
+  try {
+    const r = await fetch(url, { headers: { "User-Agent": UA, Accept: "text/html", "Accept-Language": "en-US" }, redirect: "follow", signal: AbortSignal.timeout(15000) });
+    if (!r.ok) return null;
+    const html = (await r.text()).slice(0, 3_000_000);
+    const tag = html.match(/<meta[^>]+(?:property|name)=["']og:image["'][^>]*>/i)?.[0];
+    const src = tag?.match(/content=["']([^"']+)["']/i)?.[1]?.replace(/&amp;/g, "&");
+    return src && https(src) ? src : null;
+  } catch { return null; }
+}
+
+async function findImage(candidates: (string | null)[], pages: (string | null)[]) {
+  for (const u of candidates) { if (u) { const img = await fetchImage(u); if (img) return img; } }
+  for (const p of pages) {
+    if (!p) continue;
+    const src = await pageImage(p);
+    const img = src ? await fetchImage(src) : null;
+    if (img) return img;
+  }
+  return null;
 }
 
 Deno.serve(async (req) => {
@@ -181,7 +208,7 @@ Deno.serve(async (req) => {
     cat: clip(r.category, 40) || "Toys",
     tp: price(r.target_price), wp: price(r.walmart_price), ap: price(r.amazon_price),
     best: clip(r.best, 60),
-    notes: [clip(r.notes, 200), who ? `Added by ${who}.` : ""].filter(Boolean).join(" "),
+    notes: [clip(r.notes, 200).replace(/([^.!?])$/, "$1."), who ? `Added by ${who}.` : ""].filter(Boolean).join(" "),
     t: t || `https://www.target.com/s?searchTerm=${q}`,
     w: w || `https://www.walmart.com/search?q=${q}`,
     a: a || `https://www.amazon.com/s?k=${q}`,
@@ -202,7 +229,7 @@ Deno.serve(async (req) => {
     if (photo) {
       item.img = await storeImage(sb, Uint8Array.from(atob(photo[2]), (c) => c.charCodeAt(0)), photo[1]);
     } else {
-      const img = https(r.image_url) ? await fetchImage(r.image_url as string) : null;
+      const img = await findImage([https(r.image_url)], [t, w, link, l, a]);
       item.img = img ? await storeImage(sb, img.bytes, img.type) : "";
     }
   } catch (e) { console.error("image", e); item.img = item.img || ""; }
