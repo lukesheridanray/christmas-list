@@ -136,7 +136,36 @@ main .wrap{padding-block:22px 56px}
 .claim input,.owner input{width:100%;min-width:0;height:46px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:16px}
 .saved{color:var(--green);font-size:12.5px;font-weight:600}
 
+/* Add a gift */
+.hero-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.addbtn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;border:none;background:var(--gold);color:#2a1d00;font:inherit;font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.22);transition:transform .15s,filter .15s}
+.addbtn:hover{filter:brightness(1.06);transform:translateY(-1px)}
+.addbtn:focus-visible{outline:3px solid var(--hero-ink);outline-offset:2px}
+.addbtn svg{width:18px;height:18px}
+.addsheet{background:var(--card);border-radius:26px;max-width:520px;width:100%;max-height:100%;overflow:auto;box-shadow:0 30px 80px rgba(0,0,0,.35)}
+.addsheet form{padding:24px;display:flex;flex-direction:column;gap:14px}
+.addsheet h2{margin:0;font:600 24px/1.2 var(--display)}
+.field{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600}
+.field small{font-weight:400;color:var(--muted)}
+.field input[type=text],.field input[type=url],.field input[type=password]{width:100%;min-width:0;height:46px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:16px;font-weight:400}
+.field input:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px color-mix(in srgb,var(--green) 22%,transparent)}
+.photo-pick{display:flex;align-items:center;gap:12px;padding:12px;border:1.5px dashed var(--line);border-radius:14px;cursor:pointer;font-weight:600;background:var(--bg)}
+.photo-pick:hover{border-color:var(--green)}
+.photo-pick img{width:64px;height:64px;object-fit:cover;border-radius:10px;background:var(--chip);flex:none}
+.photo-pick .ph{width:64px;height:64px;border-radius:10px;background:var(--chip);display:grid;place-items:center;flex:none;color:var(--muted)}
+.photo-pick .ph svg{width:28px;height:28px}
+.photo-pick input{position:absolute;width:1px;height:1px;opacity:0}
+.or{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.adderr{color:var(--red);font-size:14px;font-weight:600}
+.working{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:14px;background:var(--green-soft);font-size:14px}
+.spin{width:22px;height:22px;border-radius:50%;border:3px solid color-mix(in srgb,var(--green) 25%,transparent);border-top-color:var(--green);animation:spin .9s linear infinite;flex:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.badge.new{left:auto;right:10px;background:var(--gold);color:#2a1d00}
+
 @media (max-width:620px){
+  .addsheet{border-radius:26px 26px 0 0;max-width:none}
+  .addsheet form{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 22px)}
   .hero .wrap{padding-block:26px 22px}
   .hero .note{font-size:14px}
   .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
@@ -151,8 +180,8 @@ main .wrap{padding-block:22px 56px}
   .card{transition:transform .2s ease,box-shadow .2s ease}
   .card:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg)}
   .overlay:not([hidden]){animation:fade .2s ease}
-  .overlay:not([hidden]) .modal{animation:pop .28s cubic-bezier(.2,.9,.3,1.1)}
-  @media (max-width:620px){ .overlay:not([hidden]) .modal{animation:sheet .32s cubic-bezier(.2,.9,.3,1)} }
+  .overlay:not([hidden]) .modal,.overlay:not([hidden]) .addsheet{animation:pop .28s cubic-bezier(.2,.9,.3,1.1)}
+  @media (max-width:620px){ .overlay:not([hidden]) .modal,.overlay:not([hidden]) .addsheet{animation:sheet .32s cubic-bezier(.2,.9,.3,1)} }
 }
 @keyframes fade{from{opacity:0}}
 @keyframes pop{from{opacity:0;transform:translateY(12px) scale(.97)}}
@@ -167,7 +196,7 @@ main .wrap{padding-block:22px 56px}
         <div class="eyebrow"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.4 6.9H22l-6 4.6 2.3 7.1L12 16.2 5.7 20.6 8 13.5 2 8.9h7.6z"/></svg>Merry Christmas</div>
         <h1>Kids' Christmas <span>List</span></h1>
       </div>
-      <div class="count" id="count">Loading gifts…</div>
+      <div class="hero-actions"><div class="count" id="count">Loading gifts…</div><button class="addbtn" id="addOpen" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add a gift</button></div>
     </div>
     <div class="note" id="status">Tap a picture to see where to buy it. When you buy something, tap “I’m getting this” so nobody doubles up.</div>
   </div>
@@ -185,6 +214,26 @@ main .wrap{padding-block:22px 56px}
   </div>
 </div>
 <main><div class="wrap"><div class="grid" id="grid"></div><div class="empty" id="empty" hidden>No gifts match.</div></div></main>
+
+<div class="overlay" id="addOv" hidden>
+  <button class="xbtn" id="addX" type="button" aria-label="Close">&#x2715; Close</button>
+  <div class="addsheet" role="dialog" aria-modal="true" aria-labelledby="addTitle">
+    <form id="addForm" novalidate>
+      <h2 id="addTitle">Add a gift</h2>
+      <div class="meta">Snap a photo of the box or paste a store link. We’ll find it at Target, Walmart and Amazon and add it to the list.</div>
+      <label class="photo-pick" for="addPhoto"><span class="ph" id="addThumbPh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span><img id="addThumb" alt="" hidden><span id="addPhotoLabel">Take or choose a photo</span><input type="file" id="addPhoto" accept="image/*"></label>
+      <div class="or">or</div>
+      <label class="field">Link to the gift<input type="url" id="addUrl" placeholder="https://…" inputmode="url" autocomplete="off"></label>
+      <div class="field"><span>Who is it for? <small>(optional)</small></span><div class="kids" id="addKids"></div></div>
+      <label class="field">Anything to know? <small>Size, color, which one… (optional)</small><input type="text" id="addNote" maxlength="300" autocomplete="off"></label>
+      <label class="field">Your name <small>(optional)</small><input type="text" id="addName" maxlength="40" placeholder="e.g. Grandma" autocomplete="name"></label>
+      <label class="field">Password<input type="password" id="addPass" autocomplete="current-password"></label>
+      <div class="adderr" id="addErr" hidden></div>
+      <div class="working" id="addWorking" hidden><div class="spin"></div><div>Looking it up at Target, Walmart and Amazon… this can take a minute or two. Keep this open.</div></div>
+      <button class="btn primary" id="addGo" type="submit">Add to the list</button>
+    </form>
+  </div>
+</div>
 
 <div class="overlay" id="ov" hidden>
   <button class="xbtn" id="mX" type="button" aria-label="Close">&#x2715; Close</button>
@@ -267,6 +316,7 @@ function render(){
     b.className='card'+(taken?' taken':'');
     const img=document.createElement('img'); img.loading='lazy'; img.src=it.img; img.alt=it.name; b.appendChild(img);
     if (taken){ const s=document.createElement('span'); s.className='badge'; s.textContent='Taken'; b.appendChild(s); }
+    else if (it.added && !isHidden){ const s=document.createElement('span'); s.className='badge new'; s.textContent='New'; b.appendChild(s); }
     if (isHidden){ b.classList.add('taken'); const s=document.createElement('span'); s.className='badge'; s.style.background='var(--muted)'; s.style.left='auto'; s.style.right='8px'; s.textContent='Hidden'; b.appendChild(s); }
     const body=document.createElement('div'); body.className='body';
     const nm=document.createElement('div'); nm.className='name'; nm.textContent=it.name;
@@ -452,13 +502,29 @@ $('ov').addEventListener('click',e=>{ if(e.target.id==='ov') close(); });
 document.addEventListener('keydown',e=>{ if(e.key==='Escape' && !$('ov').hidden) close(); });
 ['q','cat','hide'].forEach(id=>$(id).addEventListener('input',render));
 
+let BASE = [], ADDED = [];
+const NOIMG = 'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400"><rect width="300" height="400" fill="#efe9de"/><g fill="none" stroke="#b9ad98" stroke-width="10" stroke-linejoin="round"><rect x="90" y="170" width="120" height="100" rx="6"/><path d="M80 140h140v30H80zM150 140v130M150 140c-20-35-55-30-45-8 6 12 45 8 45 8zm0 0c20-35 55-30 45-8-6 12-45 8-45 8z"/></g></svg>');
+function setItems(){
+  ITEMS = ADDED.concat(BASE);
+  const sel=$('cat'), have=new Set([...sel.options].map(o=>o.value));
+  [...new Set(ITEMS.map(i=>i.cat))].sort().forEach(c=>{ if(!have.has(c)){ const o=document.createElement('option'); o.value=o.textContent=c; sel.appendChild(o); } });
+  const opts=[...sel.options].slice(1).sort((a,b)=>a.value.localeCompare(b.value)); opts.forEach(o=>sel.appendChild(o));
+  render();
+}
+async function loadAdded(){
+  if (!db) return;
+  try {
+    const r=await api('added_items?select=id,data&order=id.desc'); if(!r.ok) return;
+    ADDED=(await r.json()).map(x=>Object.assign({},x.data,{id:x.id,img:(x.data&&x.data.img)||NOIMG}));
+    setItems();
+  } catch(e){}
+}
 async function loadItems(){
   try {
-    ITEMS = await fetch('items.json').then(r=>r.json());
-    ITEMS.sort((a,b)=>((b.ap||b.x)?1:0)-((a.ap||a.x)?1:0));
+    BASE = await fetch('items.json').then(r=>r.json());
+    BASE.sort((a,b)=>((b.ap||b.x)?1:0)-((a.ap||a.x)?1:0));
   } catch(e){ $('count').textContent='Couldn’t load the list. Refresh to try again.'; return; }
-  [...new Set(ITEMS.map(i=>i.cat))].sort().forEach(c=>{ const o=document.createElement('option'); o.value=o.textContent=c; $('cat').appendChild(o); });
-  render();
+  setItems();
 }
 
 async function refresh(){
@@ -478,10 +544,65 @@ async function connect(){
     try { const r=await rpc('owner_check',{p_pass:ownerPass}); isOwner = r.ok && (await r.json())===true; } catch(e){}
     if (!isOwner) store.set('giftOwner','');
   }
-  await refresh();
-  setInterval(()=>{ if(!document.hidden) refresh(); },20000);
-  document.addEventListener('visibilitychange',()=>{ if(!document.hidden) refresh(); });
+  await Promise.all([refresh(), loadAdded()]);
+  setInterval(()=>{ if(!document.hidden){ refresh(); loadAdded(); } },20000);
+  document.addEventListener('visibilitychange',()=>{ if(!document.hidden){ refresh(); loadAdded(); } });
 }
+
+// Add a gift: photo and/or link + password -> add-gift Edge Function (AI fills in the stores).
+let addPhotoData = '', addKidSel = [], adding = false;
+function renderAddKids(){
+  const f=$('addKids'); f.textContent='';
+  KIDS.forEach(k=>{ const b=document.createElement('button'); b.type='button'; b.className='kid'; b.textContent=k;
+    b.setAttribute('aria-pressed', String(addKidSel.includes(k)));
+    b.onclick=()=>{ addKidSel = addKidSel.includes(k) ? addKidSel.filter(x=>x!==k) : addKidSel.concat(k); renderAddKids(); };
+    f.appendChild(b); });
+}
+function addMsg(t){ $('addErr').textContent=t||''; $('addErr').hidden=!t; }
+function openAdd(){
+  if (!db){ $('status').textContent='Adding gifts isn’t available right now.'; return; }
+  addMsg(''); $('addPass').value=store.get('giftAddPass',''); $('addName').value=myName;
+  if (kidSel && KIDS.includes(kidSel) && !addKidSel.length) addKidSel=[kidSel];
+  renderAddKids(); $('addOv').hidden=false; $('addPhoto').focus();
+}
+function closeAdd(){ if (adding) return; $('addOv').hidden=true; }
+function resetAdd(){ addPhotoData=''; addKidSel=[]; $('addForm').reset(); $('addThumb').hidden=true; $('addThumbPh').hidden=false; $('addPhotoLabel').textContent='Take or choose a photo'; }
+$('addOpen').onclick=openAdd; $('addX').onclick=closeAdd;
+$('addOv').addEventListener('click',e=>{ if(e.target.id==='addOv') closeAdd(); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape' && !$('addOv').hidden) closeAdd(); });
+$('addPhoto').addEventListener('change',()=>{
+  const f=$('addPhoto').files[0]; if(!f) return;
+  const url=URL.createObjectURL(f), im=new Image();
+  im.onload=()=>{
+    const s=Math.min(1, 1600/Math.max(im.naturalWidth, im.naturalHeight));
+    const c=document.createElement('canvas'); c.width=Math.round(im.naturalWidth*s); c.height=Math.round(im.naturalHeight*s);
+    c.getContext('2d').drawImage(im,0,0,c.width,c.height); addPhotoData=c.toDataURL('image/jpeg',0.85);
+    $('addThumb').src=addPhotoData; $('addThumb').hidden=false; $('addThumbPh').hidden=true; $('addPhotoLabel').textContent='Photo added. Tap to change'; URL.revokeObjectURL(url);
+  };
+  im.onerror=()=>{ addMsg('Couldn’t read that photo. Try another one.'); URL.revokeObjectURL(url); };
+  im.src=url;
+});
+$('addForm').addEventListener('submit', async e=>{
+  e.preventDefault(); if (adding) return;
+  const link=$('addUrl').value.trim(), pass=$('addPass').value.trim(), who=$('addName').value.trim();
+  if (!addPhotoData && !link){ addMsg('Add a photo or paste a link first.'); return; }
+  if (link && !/^https:\/\//i.test(link)){ addMsg('The link should start with https://'); return; }
+  if (!pass){ addMsg('Enter the password.'); $('addPass').focus(); return; }
+  addMsg(''); adding=true; $('addGo').disabled=true; $('addWorking').hidden=false; $('addX').hidden=true;
+  try {
+    const r=await fetch(CFG.url.replace(/\/$/,'')+'/functions/v1/add-gift',{method:'POST',headers:{'Content-Type':'application/json',apikey:CFG.key},
+      body:JSON.stringify({password:pass,url:link||null,image:addPhotoData||null,kids:addKidSel,note:$('addNote').value.trim(),name:who})});
+    const out=await r.json().catch(()=>({}));
+    if (r.status===401){ store.set('giftAddPass',''); addMsg('That password isn’t right.'); return; }
+    if (!r.ok || !out.item){ addMsg(out.error||'Something went wrong. Please try again.'); return; }
+    store.set('giftAddPass',pass); if (who){ myName=who; store.set('giftName',who); }
+    const it=Object.assign({},out.item,{img:out.item.img||NOIMG});
+    ADDED=[it].concat(ADDED.filter(x=>x.id!==it.id)); setItems();
+    adding=false; resetAdd(); closeAdd(); openItem(it);
+    $('status').textContent='Added “'+it.name+'” to the list.';
+  } catch(err){ addMsg('Couldn’t reach the list. Check your connection and try again.'); }
+  finally { adding=false; $('addGo').disabled=false; $('addWorking').hidden=true; $('addX').hidden=false; }
+});
 
 loadItems();
 connect();
