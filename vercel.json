@@ -1,0 +1,5 @@
+{
+  "headers": [
+    { "source": "/items.json", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] }
+  ]
+}

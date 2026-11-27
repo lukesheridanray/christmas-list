@@ -1,6 +1,6 @@
 # Kids' Christmas List
 
-Static site (Render) + Supabase database. Anyone with the link can mark "I'm getting this" with just their name.
+Static site (Vercel) + Supabase database. Anyone with the link can mark "I'm getting this" with just their name.
 
 ## Setup (about 15 minutes)
 
@@ -8,8 +8,8 @@ Static site (Render) + Supabase database. Anyone with the link can mark "I'm get
    Then Project Settings > API: copy the Project URL and the publishable (anon) key into `config.js`.
 2. **GitHub**: in this folder run
    `git init && git add . && git commit -m "Christmas list" && gh repo create christmas-list --public --source . --push`
-3. **Render**: New > Blueprint (or Static Site), pick the `christmas-list` repo. Publish directory is `.`, no build command.
-4. Optional: Render > Settings > Custom Domain, e.g. `christmas.lsrv.app`, then add the CNAME it gives you.
+3. **Vercel**: in this folder run `vercel link --project christmas-list && vercel git connect && vercel --prod`. No build command; the folder is served as-is (`vercel.json` sets headers).
+4. Optional: Vercel > Project > Settings > Domains, e.g. `christmas.lsrv.app`, then add the DNS record it gives you.
 
 ## Links
 
@@ -19,4 +19,4 @@ Static site (Render) + Supabase database. Anyone with the link can mark "I'm get
 
 ## Updating items
 
-Edit `items.json` / add images in `img/`, commit and push. Render redeploys automatically.
+Edit `items.json` / add images in `img/`, commit and push. Vercel redeploys automatically.
