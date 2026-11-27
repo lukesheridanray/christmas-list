@@ -15,7 +15,7 @@ Static site (Vercel) + Supabase database. Anyone with the link can mark "I'm get
 
 - Grandparents: `https://YOUR-SITE/`
 - Luke and Chanley (tagging and hiding): `https://YOUR-SITE/?owner=PASSCODE` (open it once on each phone; it remembers).
-  The passcode is at the bottom of `schema.sql`.
+  The passcode is stored only in the database (see the bottom of `schema.sql` to set or change it).
 
 ## Updating items
 

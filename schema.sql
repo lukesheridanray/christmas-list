@@ -56,8 +56,9 @@ end $$;
 
 grant execute on function owner_check(text), set_hidden(text,int,boolean), set_meta(text,int,text[],text,text) to anon, authenticated;
 
--- Your owner passcode. Change it here if you like.
-insert into owner_secret(id, pass) values (1, 'elf-8ddfba53') on conflict (id) do update set pass = excluded.pass;
+-- Your owner passcode. It lives only in the database, never in this repo.
+-- To set or change it, run this line in the SQL Editor with your own passcode (don't commit it):
+--   insert into owner_secret(id, pass) values (1, 'your-passcode') on conflict (id) do update set pass = excluded.pass;
 
 -- Already bought from Millie's Amazon list.
 insert into claims(item_id, name) values (126, 'Amazon list') on conflict do nothing;
